@@ -1,4 +1,5 @@
 const vscode = require('vscode');
+const fs = require('fs');
 const { exec } = require('child_process');
 
 function activate(context) {
@@ -35,9 +36,12 @@ function activate(context) {
     // need to hardcode a vault name.
     let filePath = targetUri.fsPath;
 
-    // Obsidian expects forward slashes even on Windows.
     if (process.platform === 'win32') {
-      filePath = filePath.replace(/\\/g, '/');
+      try {
+        filePath = fs.realpathSync.native(filePath);
+      } catch {
+        filePath = filePath.replace(/^[a-z]:/, (m) => m.toUpperCase());
+      }
     }
 
     const encodedPath = encodeURIComponent(filePath);
